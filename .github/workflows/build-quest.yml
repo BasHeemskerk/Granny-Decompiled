@@ -1,0 +1,23 @@
+name: 2 - Build Quest APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 2018.2.19f1
+          targetPlatform: Android
+          customBuildMethod: GTM.GTMQuestBuild.Build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GrannyGTM-apk
+          path: Builds/GrannyGTM.apk
